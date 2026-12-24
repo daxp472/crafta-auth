@@ -47,7 +47,8 @@ const auditLogSchema = new mongoose.Schema({
       'organization_created',
       'member_invited',
       'invite_accepted',
-      'member_removed'
+      'member_removed',
+      'organization_deleted'
     ]
   },
   ipAddress: { type: String, default: '' },

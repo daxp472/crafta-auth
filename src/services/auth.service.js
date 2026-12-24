@@ -888,6 +888,20 @@ class AuthService {
     return this.config.organizationService.checkPermission(orgId, user._id, permission);
   }
 
+  async deleteOrganization(orgId, actorId) {
+    const user = await User.findById(actorId);
+    if (!user) throw ApiError.notFound('User not found');
+
+    const result = await this.config.organizationService.deleteOrganization(orgId, user._id);
+    await this.logAudit({
+      userId: user._id,
+      action: 'organization_deleted',
+      status: 'success',
+      details: { orgId, slug: result.organization.slug, memberCount: result.organization.memberCount }
+    });
+    return result;
+  }
+
   /* ---------------------------------------------
         OAUTH DEVICE GRANT (RFC 8628) — v2.6.0
   --------------------------------------------- */

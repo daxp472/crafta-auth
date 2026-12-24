@@ -948,6 +948,21 @@ function auth(config = {}) {
         }
       );
 
+      // Dissolve the organization (owner only; removes members + invites + doc)
+      app.delete(
+        '/auth/organizations/:orgId',
+        verifyToken,
+        async (req, res, next) => {
+          try {
+            const result = await organizationService.deleteOrganization(req.params.orgId, req.user._id);
+            await safeAudit({ userId: req.user._id, action: 'organization_deleted', status: 'success', details: { orgId: req.params.orgId, slug: result.organization.slug } });
+            res.json({ success: true, ...result });
+          } catch (err) {
+            next(err);
+          }
+        }
+      );
+
       // Check a permission in an org context
       app.get(
         '/auth/organizations/:orgId/permissions/:permission',

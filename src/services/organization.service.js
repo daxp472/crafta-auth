@@ -232,6 +232,26 @@ class OrganizationService {
   }
 
   /**
+   * Dissolve an organization. Only the owner (base permission
+   * `org:manage`) may delete it; all members, invites and the document
+   * itself are removed.
+   * @returns {Promise<{deleted: boolean, organization: object}>}
+   */
+  async deleteOrganization(orgId, actorId) {
+    const doc = await Organization.findById(orgId).exec();
+    if (!doc) throw ApiError.notFound('Organization not found');
+
+    const actor = (doc.members || []).find((m) => String(m.userId) === String(actorId));
+    if (!actor || !this._roleAllows(actor.role, 'org:manage', actor.permissions)) {
+      throw ApiError.forbidden('Only the organization owner can delete it');
+    }
+
+    const snapshot = this._sanitize(doc, actorId);
+    await doc.deleteOne();
+    return { deleted: true, organization: snapshot };
+  }
+
+  /**
    * "Switch organization" helper — verifies the user is a member of the
    * target org and returns the active context (org + their membership).
    * The integrator persists whichever org the UI is currently viewing.

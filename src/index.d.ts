@@ -272,6 +272,11 @@ export interface AcceptInviteResult {
   membership: OrgMember;
 }
 
+export interface DeleteOrganizationResult {
+  deleted: boolean;
+  organization: OrganizationInfo;
+}
+
 export interface CraftaAuthRoutes {
   register?: string;
   login?: string;
@@ -430,6 +435,7 @@ export interface AuthService {
   acceptOrganizationInvite(token: string, userId: string): Promise<AcceptInviteResult>;
   removeOrganizationMember(orgId: string, actorId: string, memberId: string): Promise<{ removed: boolean; member: OrgMember }>;
   checkOrganizationPermission(orgId: string, userId: string, permission: string): Promise<boolean>;
+  deleteOrganization(orgId: string, actorId: string): Promise<DeleteOrganizationResult>;
 }
 
 export interface RoleService {

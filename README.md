@@ -31,7 +31,7 @@ Production-ready authentication library for Crafta apps, featuring plug-and-play
 22. **API Key Management**: Per-user, scoped API keys (`X-Api-Key`). Keys are hashed at rest (SHA-256), shown once at creation, and can be listed, revoked, and mass-revoked on account ban.
 23. **OAuth Device Authorization (RFC 8628)**: Headless login for CLIs, TVs, and kiosks — type a short user code on any device, poll with the device code, get tokens when approved.
 24. **Refresh-Token Replay Detection (v2.7.0)**: With `features.refreshSecurity`, rotated refresh tokens are marked (not deleted), so if a used token is presented again the whole token family is revoked, all live JWTs are invalidated via session-version bump, an audit event and webhook fire, and the request is rejected with `AUTH_REFRESH_REUSED`.
-25. **Organizations & Multi-Tenancy (v2.8.0)**: With `features.organizations`, users create organizations, invite teammates by email (opaque invite token returned once), and manage owner/admin/member roles with fine-grained permission checks. Zero new dependencies.
+25. **Organizations & Multi-Tenancy (v2.8.0)**: With `features.organizations`, users create organizations, invite teammates by email (opaque invite token returned once), and manage owner/admin/member roles with fine-grained permission checks (incl. owner-only org dissolution in v2.8.1). Zero new dependencies.
 
 ## Install
 ```bash
@@ -145,6 +145,7 @@ Routes (all require `verifyToken`):
 - `DELETE /auth/organizations/:orgId/members/:memberId` — remove a member
 - `POST /auth/organizations/:orgId/switch` — verify membership & return active context
 - `GET /auth/organizations/:orgId/permissions/:permission` — permission check
+- `DELETE /auth/organizations/:orgId` — dissolve the org (owner only; removes all members & invites)
 
 Config: `features.organizations: true`, `organizations: { maxPerUser (default 5), inviteTtlDays (default 7) }`
 Audit events: `organization_created`, `member_invited`, `invite_accepted`, `member_removed`.
